@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>S5 ICT – UNIT 2 ADVANCED POWERPOINT – Online Exam (/20)</title>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;background:#f5f7fa;margin:0;padding:0;color:#222}
+ header{text-align:center;background:#0b6bf2;color:#fff;padding:20px 10px;font-size:22px}
+ #startScreen,#examContent{padding:20px}
+ .hidden{display:none}
+ .btn{background:#0b6bf2;color:#fff;padding:10px 16px;border:none;border-radius:6px;cursor:pointer;font-size:16px}
+ .btn.secondary{background:#eef3ff;color:#0b6bf2;border:1px solid #b8cafd}
+ .question-box{background:#fff;padding:20px;border-radius:8px;border:1px solid #d0d7e3;width:80%;margin:auto}
+ textarea,input[type=text],select{width:100%;padding:8px;margin-top:6px;border:1px solid #cfd6de;border-radius:6px;font-size:15px}
+ .navBtns{text-align:center;margin:10px 0}
+ .navBtns button{margin:4px;padding:10px 14px;background:#eef3ff;border-radius:6px;border:1px solid #b8cafd;cursor:pointer;font-size:15px}
+ .flex{display:flex;justify-content:space-between;margin-top:20px}
+ .timer{font-weight:700;color:#b00020}
+ .badge{background:#eef3ff;border:1px solid #b8cafd;border-radius:6px;padding:6px 10px}
+ .info{color:#444;font-size:14px}
+ .opt{display:block;margin:6px 0}
+ .letters{font-weight:600;margin-right:6px}
+ .desc{color:#555;font-style:italic;margin-bottom:6px}
+ .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+ .scoreline{font-size:18px;margin-top:10px}
+ .good{color:#087f23;font-weight:700}
+ .wrong{color:#b00020;font-weight:700}
+ .answer-key{background:#f8fbff;border-left:4px solid #0b6bf2;padding:10px 12px;margin-top:12px;border-radius:6px}
+ .answer-key h4{margin:0 0 6px 0}
+ .grid{border-collapse:collapse;width:100%;margin-top:6px}
+ .grid th,.grid td{border:1px solid #cfd6de;padding:6px}
+ .revealBar{display:flex;gap:10px;align-items:center;margin-top:12px}
+ .revealBar input{padding:8px;border:1px solid #cfd6de;border-radius:6px}
+ .section-label{font-size:18px;margin-top:10px;font-weight:700}
+</style>
+</head>
+<body>
+<header>S5 ICT – UNIT 2 ADVANCED POWERPOINT – Online Exam (/20) – Answers Protected</header>
+<div id="startScreen">
+  <h2>Enter Password to Start</h2>
+  <label>Password:</label><input type="password" id="examPass" placeholder="Enter exam password" />
+  <h3>Candidate Information</h3>
+  <label>Full Name:</label><input type="text" id="studentName" placeholder="e.g., Twagirimana Janvier" />
+  <label>Class:</label><input type="text" id="studentClass" placeholder="e.g., S5 ICT" />
+  <br><br>
+  <button class="btn" onclick="verifyPass()">START</button>
+  <p id="msg" style="color:red"></p>
+</div>
+<div id="examContent" class="hidden">
+  <div class="topbar">
+    <div class="badge" id="candidate">Name: —  Class: —</div>
+    <div class="badge">Time Remaining: <span class="timer" id="time">50:00</span></div>
+  </div>
+  <div class="navBtns" id="navBtns"></div>
+  <div id="questionDisplay" class="question-box"></div>
+  <div class="flex">
+    <button class="btn" onclick="prevQ()">Previous</button>
+    <button class="btn" onclick="nextQ()">Next</button>
+    <button class="btn" onclick="submitExam()">Submit</button>
+  </div>
+  <div id="result" class="scoreline"></div>
+  <div id="revealBar" class="revealBar hidden">
+    <input type="password" id="answerPass" placeholder="Enter teacher password to reveal answers" />
+    <button class="btn secondary" onclick="revealAnswers()">Reveal Correct Answers</button>
+    <span id="revealMsg"></span>
+  </div>
+  <div id="answersPanel" class="question-box hidden"></div>
+  <p class="info">Auto‑save is enabled. Your answers are being saved locally on this computer while you work.</p>
+</div>
+<script>
+// ====== CONFIG (S4 format) ======
+const PASSWORD = '12345'; // same as S4 template unless you request a change
+const ANSWERS_PASSWORD = 'teach123';
+const TOTAL_SECONDS = 50*60; // 50 minutes
+const STORAGE_PREFIX = 's4_style_unit2_exam_v1_';
+
+// ====== STATE ======
+let index = 0;
+let timerInterval = null;
+let secondsLeft = TOTAL_SECONDS;
+let answers = {}; // synced to localStorage
+
+// ====== QUESTIONS: S4 STRUCTURE ======
+// Q1 short-answer (2 marks); Q2-11 MCQs (10 marks); Q12-13 Matching (8 marks) = 20
+let questions = [
+  // Q1 – Short Answer
+  { section:'A', title:"Q1. Explain two ways you can start a new presentation in PowerPoint. (2 marks)", html:`<textarea rows='4' placeholder='Write your answer here...'></textarea>` },
+
+  // Q2–Q11 – MCQs (1 mark each)
+  { section:'B', title:"Q2. Which option is used to create a new presentation when PowerPoint starts? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc2' value='A'> Insert tab</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc2' value='B'> File → New</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc2' value='C'> Design tab</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc2' value='D'> Slide Show tab</label>` },
+
+  { section:'B', title:"Q3. Which tab is used to insert a new slide into a presentation? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc3' value='A'> Home</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc3' value='B'> Review</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc3' value='C'> View</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc3' value='D'> Slide Show</label>` },
+
+  { section:'B', title:"Q4. Which method can also insert a new slide besides the Insert → New Slide option? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc4' value='A'> Pressing Ctrl + S</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc4' value='B'> Pressing Enter after selecting a slide</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc4' value='C'> Pressing Shift + N</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc4' value='D'> Clicking the Review tab</label>` },
+
+  { section:'B', title:"Q5. Which action is used to duplicate a slide within the same presentation? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc5' value='A'> Insert → Picture</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc5' value='B'> Right-click slide → Copy</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc5' value='C'> View → Notes Page</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc5' value='D'> Design → Themes</label>` },
+
+  { section:'B', title:"Q6. What is the main purpose of a Design Theme in PowerPoint? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc6' value='A'> To change slide timings</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc6' value='B'> To apply coordinated colors, fonts & layouts</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc6' value='C'> To add audio clips</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc6' value='D'> To copy animations</label>` },
+
+  { section:'B', title:"Q7. Which PowerPoint feature allows adding text only the presenter sees during the slideshow? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc7' value='A'> Header and Footer</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc7' value='B'> Notes</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc7' value='C'> Animation Pane</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc7' value='D'> Comments</label>` },
+
+  { section:'B', title:"Q8. In which tab can you find options to apply animations such as Split, Fly In, and Zoom? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc8' value='A'> Home</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc8' value='B'> Insert</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc8' value='C'> Animations</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc8' value='D'> View</label>` },
+
+  { section:'B', title:"Q9. When inserting pictures into a slide, which command is used? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc9' value='A'> Insert → Picture</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc9' value='B'> Design → Format Background</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc9' value='C'> Slide Show → Setup Show</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc9' value='D'> View → Reading Mode</label>` },
+
+  { section:'B', title:"Q10. What is the purpose of Slide Transitions in PowerPoint? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc10' value='A'> To animate text inside a slide</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc10' value='B'> To control how one slide moves to the next</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc10' value='C'> To insert notes</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc10' value='D'> To apply comments to objects</label>` },
+
+  { section:'B', title:"Q11. A presenter wants a slide title to appear first, then an image to float in, and finally a text box to split. What is the correct order of animations? (1 mark)", html:`
+      <label class='opt'><span class='letters'>A)</span> <input type='radio' name='mc11' value='A'> Image → Title → Text box</label>
+      <label class='opt'><span class='letters'>B)</span> <input type='radio' name='mc11' value='B'> Title → Text box → Image</label>
+      <label class='opt'><span class='letters'>C)</span> <input type='radio' name='mc11' value='C'> Title → Image → Text box</label>
+      <label class='opt'><span class='letters'>D)</span> <input type='radio' name='mc11' value='D'> Text box → Image → Title</label>` },
+
+  // Q12–Q13 Matching (4 marks each)
+  { section:'C', title:"Q12. Match each feature with its correct description. (4 marks)", html:`
+      <table class='grid'>
+        <tr><th>PowerPoint Feature</th><th>Match</th></tr>
+        <tr><td>Notes</td>
+            <td><select id='m12_notes'>
+                  <option value=''>— Select —</option>
+                  <option>Text only presenter sees</option>
+                  <option>Movement between slides</option>
+                  <option>Used to insert pictures</option>
+                </select></td></tr>
+        <tr><td>Transitions</td>
+            <td><select id='m12_trans'>
+                  <option value=''>— Select —</option>
+                  <option>Text only presenter sees</option>
+                  <option>Movement between slides</option>
+                  <option>Used to insert pictures</option>
+                </select></td></tr>
+        <tr><td>Insert → Picture</td>
+            <td><select id='m12_pic'>
+                  <option value=''>— Select —</option>
+                  <option>Text only presenter sees</option>
+                  <option>Movement between slides</option>
+                  <option>Used to insert pictures</option>
+                </select></td></tr>
+        <tr><td>Design Theme</td>
+            <td><select id='m12_theme'>
+                  <option value=''>— Select —</option>
+                  <option>Controls colors, fonts & layout</option>
+                  <option>Movement between slides</option>
+                  <option>Creates new slide</option>
+                </select></td></tr>
+      </table>` },
+
+  { section:'C', title:"Q13. Match each item with the correct action. (4 marks)", html:`
+      <table class='grid'>
+        <tr><th>Action</th><th>Match</th></tr>
+        <tr><td>Hide Slide</td>
+            <td><select id='m13_hide'>
+                  <option value=''>— Select —</option>
+                  <option>Make slide invisible in slideshow</option>
+                  <option>Trim audio</option>
+                  <option>Copy animation</option>
+                </select></td></tr>
+        <tr><td>Trim Audio</td>
+            <td><select id='m13_audio'>
+                  <option value=''>— Select —</option>
+                  <option>Make slide invisible in slideshow</option>
+                  <option>Trim audio</option>
+                  <option>Copy animation</option>
+                </select></td></tr>
+        <tr><td>Animation Painter</td>
+            <td><select id='m13_anim'>
+                  <option value=''>— Select —</option>
+                  <option>Copy animation</option>
+                  <option>Trim audio</option>
+                  <option>Make slide invisible in slideshow</option>
+                </select></td></tr>
+        <tr><td>Header & Footer</td>
+            <td><select id='m13_footer'>
+                  <option value=''>— Select —</option>
+                  <option>Add footer & slide numbers</option>
+                  <option>Insert text only presenter sees</option>
+                </select></td></tr>
+      </table>` }
+];
+
+// ====== UTIL ======
+function S(key){return STORAGE_PREFIX+key}
+function renderTime(){
+  const m = Math.floor(secondsLeft/60).toString().padStart(2,'0');
+  const s = (secondsLeft%60).toString().padStart(2,'0');
+  document.getElementById('time').innerText = m+':'+s;
+}
+
+// ====== START / VERIFY ======
+function verifyPass(){
+  const pw = document.getElementById('examPass').value;
+  const nm = document.getElementById('studentName').value.trim();
+  const cl = document.getElementById('studentClass').value.trim();
+  const msg = document.getElementById('msg');
+  if(pw!==PASSWORD){ msg.innerText='Incorrect password!'; return; }
+  if(!nm || !cl){ msg.innerText='Enter Name and Class!'; return; }
+  localStorage.setItem(S('name'), nm);
+  localStorage.setItem(S('class'), cl);
+  localStorage.setItem(S('started'), 'true');
+  const saved = parseInt(localStorage.getItem(S('secondsLeft'))||'NaN');
+  secondsLeft = Number.isFinite(saved) && saved>0 ? saved : TOTAL_SECONDS;
+  document.getElementById('startScreen').classList.add('hidden');
+  if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  document.getElementById('examContent').classList.remove('hidden');
+  document.getElementById('candidate').innerText = `Name: ${nm}  Class: ${cl}`;
+  buildNav();
+  loadCachedAnswers();
+  const savedIndex = parseInt(localStorage.getItem(S('index'))||'0');
+  index = (savedIndex>=0 && savedIndex<questions.length) ? savedIndex : 0;
+  loadQ();
+  startTimer();
+}
+
+// ====== NAV ======
+function buildNav(){
+  const nav = document.getElementById('navBtns');
+  nav.innerHTML='';
+  questions.forEach((q,i)=>{
+    const b=document.createElement('button');
+    b.innerText = 'Q'+(i+1);
+    b.onclick=()=>{index=i; saveIndex(); loadQ();};
+    nav.appendChild(b);
+  });
+}
+function saveIndex(){ localStorage.setItem(S('index'), String(index)); }
+function nextQ(){ if(index<questions.length-1){ index++; saveIndex(); loadQ(); } }
+function prevQ(){ if(index>0){ index--; saveIndex(); loadQ(); } }
+
+// ====== TIMER ======
+function startTimer(){
+  renderTime();
+  timerInterval = setInterval(()=>{
+    secondsLeft--; if(secondsLeft<0){ secondsLeft=0; }
+    localStorage.setItem(S('secondsLeft'), String(secondsLeft));
+    renderTime();
+    if(secondsLeft<=0){ clearInterval(timerInterval); submitExam(true); }
+  },1000);
+}
+
+// ====== AUTOSAVE ======
+function loadCachedAnswers(){
+  try{ answers = JSON.parse(localStorage.getItem(S('answers'))||'{}'); }catch(e){ answers={}; }
+}
+function persist(){ localStorage.setItem(S('answers'), JSON.stringify(answers)); }
+function attachAutosaveHandlers(container){
+  // textareas
+  const tas = container.querySelectorAll('textarea');
+  tas.forEach((ta, idx)=>{
+    const key = `q${index}_ta${idx}`;
+    if(answers[key]) ta.value = answers[key];
+    ta.addEventListener('input', ()=>{ answers[key]=ta.value; persist(); });
+  });
+  // radios
+  const radios = container.querySelectorAll('input[type=radio]');
+  radios.forEach(r=>{
+    const nm = r.name; const key = `radio_${nm}`;
+    if(answers[key]===r.value){ r.checked=true; }
+    r.addEventListener('change', ()=>{ answers[key]=r.value; persist(); });
+  });
+  // selects
+  const selects = container.querySelectorAll('select');
+  selects.forEach(sel=>{
+    const id = sel.id || `sel_${index}_${Math.random().toString(36).slice(2,7)}`;
+    if(!sel.id) sel.id = id;
+    if(answers[id]) sel.value = answers[id];
+    sel.addEventListener('change', ()=>{ answers[id]=sel.value; persist(); });
+  });
+}
+function loadQ(){
+  const box = document.getElementById('questionDisplay');
+  box.innerHTML = `<div class='section-label'>Section ${questions[index].section||''}</div><h3>${questions[index].title}</h3>${questions[index].html}`;
+  attachAutosaveHandlers(box);
+}
+
+// ====== SUBMIT / SCORING ======
+function norm(s){ return (s||'').toLowerCase().replace(/\s+/g,' ').trim(); }
+function hasAny(s, words){ s = norm(s); return words.some(w=> s.includes(w)); }
+
+function submitExam(auto=false){
+  if(timerInterval) clearInterval(timerInterval);
+
+  // Q1 Short Answer (2 marks)
+  let saScore = 0;
+  const q1 = answers['q0_ta0']||answers['q0_ta']||'';
+  let hits = 0;
+  if(hasAny(q1,['file → new','file> new','file - new','file new','new presentation','blank presentation','template'])) hits++;
+  if(hasAny(q1,['ctrl+n','start screen','template','theme','new'])) hits++;
+  saScore = Math.min(2, hits);
+
+  // MCQ (Q2–Q11) – 10 marks
+  const correct = { mc2:'B', mc3:'A', mc4:'B', mc5:'B', mc6:'B', mc7:'B', mc8:'C', mc9:'A', mc10:'B', mc11:'C' };
+  let mcqScore = 0;
+  Object.keys(correct).forEach(key=>{ if((answers['radio_'+key]||'') === correct[key]) mcqScore++; });
+
+  // Matching – Q12 (4) + Q13 (4) = 8
+  let matchScore = 0;
+  if((answers['m12_notes']||'')==='Text only presenter sees') matchScore++;
+  if((answers['m12_trans']||'')==='Movement between slides') matchScore++;
+  if((answers['m12_pic']||'')==='Used to insert pictures') matchScore++;
+  if((answers['m12_theme']||'')==='Controls colors, fonts & layout') matchScore++;
+
+  if((answers['m13_hide']||'')==='Make slide invisible in slideshow') matchScore++;
+  if((answers['m13_audio']||'')==='Trim audio') matchScore++;
+  if((answers['m13_anim']||'')==='Copy animation') matchScore++;
+  if((answers['m13_footer']||'')==='Add footer & slide numbers') matchScore++;
+
+  const total = saScore + mcqScore + matchScore; // /20
+  const autoText = auto ? ' (time up)' : '';
+  document.getElementById('result').innerHTML = `
+    <div>Section A (Short answer): <span class='good'>${saScore}</span> / 2</div>
+    <div>MCQs (Q2–Q11): <span class='good'>${mcqScore}</span> / 10</div>
+    <div>Matching (Q12–Q13): <span class='good'>${matchScore}</span> / 8</div>
+    <div><strong>Total: <span class='good'>${total}</span> / 20</strong>${autoText}</div>
+  `;
+
+  // Prepare answer key (locked)
+  let html = '';
+  html += `<div class='answer-key'><h4>Q1 – Model Answer</h4>
+           <p>Any two valid points, e.g.: File → New; Ctrl+N; choose a template from the start screen; Blank Presentation.</p></div>`;
+  html += `<div class='answer-key'><h4>MCQ Answers (Q2–Q11)</h4>
+           <table class='grid'><tr><th>Q#</th><th>Correct</th></tr>
+           <tr><td>Q2</td><td>B</td></tr>
+           <tr><td>Q3</td><td>A</td></tr>
+           <tr><td>Q4</td><td>B</td></tr>
+           <tr><td>Q5</td><td>B</td></tr>
+           <tr><td>Q6</td><td>B</td></tr>
+           <tr><td>Q7</td><td>B</td></tr>
+           <tr><td>Q8</td><td>C</td></tr>
+           <tr><td>Q9</td><td>A</td></tr>
+           <tr><td>Q10</td><td>B</td></tr>
+           <tr><td>Q11</td><td>C</td></tr>
+           </table></div>`;
+  html += `<div class='answer-key'><h4>Matching Answers</h4>
+           <p><strong>Q12:</strong> Notes → Text only presenter sees; Transitions → Movement between slides; Insert → Picture → Used to insert pictures; Design Theme → Controls colors, fonts & layout.</p>
+           <p><strong>Q13:</strong> Hide Slide → Make slide invisible in slideshow; Trim Audio → Trim audio; Animation Painter → Copy animation; Header & Footer → Add footer & slide numbers.</p>
+           </div>`;
+
+  cachedAnswersHTML = html;
+  document.getElementById('revealBar').classList.remove('hidden');
+}
+
+let cachedAnswersHTML = '';
+function revealAnswers(){
+  const p = (document.getElementById('answerPass').value||'').trim();
+  const msg = document.getElementById('revealMsg');
+  if(p!==ANSWERS_PASSWORD){ msg.textContent='Wrong password'; msg.style.color='#b00020'; return; }
+  msg.textContent='Access granted'; msg.style.color='#087f23';
+  const panel = document.getElementById('answersPanel');
+  panel.innerHTML = cachedAnswersHTML; panel.classList.remove('hidden');
+}
+
+// Global input capture (redundant with attachAutosaveHandlers, kept for safety)
+window.addEventListener('input', (e)=>{
+  const t = e.target;
+  if(t.matches('input[type=radio]')){ answers['radio_'+t.name] = t.value; persist(); }
+  if(t.matches('textarea')){ const key = `q${index}_ta0`; answers[key]=t.value; persist(); }
+  if(t.matches('select')){ answers[t.id]=t.value; persist(); }
+});
+</script>
+</body>
+</html>
