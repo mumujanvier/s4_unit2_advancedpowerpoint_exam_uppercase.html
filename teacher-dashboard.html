@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .summary { margin-top: 30px; padding: 10px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>Teacher Dashboard</h1>
+    <div class="summary">
+        <h2>Exam Results Summary</h2>
+        <p>Total Students: <span id="total-students">0</span></p>
+        <p>Average Score: <span id="average-score">0</span></p>
+        <p>Highest Score: <span id="highest-score">0</span></p>
+        <p>Lowest Score: <span id="lowest-score">0</span></p>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Score</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="results-table">
+            <!-- Student results will be populated here -->
+        </tbody>
+    </table>
+    <script>
+        // Sample data
+        const studentsResults = [
+            { name: 'Alice', score: 85 },
+            { name: 'Bob', score: 92 },
+            { name: 'Charlie', score: 78 },
+            { name: 'David', score: 95 }
+        ];
+
+        // Function to calculate and display results
+        function updateDashboard(results) {
+            const totalStudents = results.length;
+            const totalScore = results.reduce((acc, student) => acc + student.score, 0);
+            const averageScore = (totalScore / totalStudents).toFixed(2);
+            const highestScore = Math.max(...results.map(student => student.score));
+            const lowestScore = Math.min(...results.map(student => student.score));
+
+            document.getElementById('total-students').textContent = totalStudents;
+            document.getElementById('average-score').textContent = averageScore;
+            document.getElementById('highest-score').textContent = highestScore;
+            document.getElementById('lowest-score').textContent = lowestScore;
+
+            const resultsTable = document.getElementById('results-table');
+            results.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${student.name}</td><td>${student.score}</td><td>${student.score >= 60 ? 'Pass' : 'Fail'}</td>`;
+                resultsTable.appendChild(row);
+            });
+        }
+
+        updateDashboard(studentsResults);
+    </script>
+</body>
+</html>
